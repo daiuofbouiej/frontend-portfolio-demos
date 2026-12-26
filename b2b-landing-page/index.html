@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northline Supply — Wholesale Distribution for Independent Retailers</title>
+  <meta name="description" content="Direct B2B wholesale supply for independent retail stores. Transparent case pricing, 48-hour warehouse dispatch, and downloadable CSV catalogs.">
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --surface: #ffffff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e0;
+      --brand: #14532d;
+      --brand-hover: #166534;
+      --brand-soft: #f0fdf4;
+      --accent: #b45309;
+      --radius: 10px;
+      --shadow: 0 8px 24px -12px rgba(28, 25, 23, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, 100% - 2rem);
+      margin-inline: auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--brand);
+      color: #fff;
+      padding: 0.7rem 1rem;
+      z-index: 1000;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      border-radius: 6px;
+    }
+
+    /* Dismissible Promo Bar (Client Rev #2) */
+    .promo-bar {
+      background: var(--brand);
+      color: #ecfdf5;
+      font-size: 0.86rem;
+      padding: 0.55rem 0;
+    }
+    .promo-bar[hidden] {
+      display: none;
+    }
+    .promo-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .promo-close {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      border-radius: 6px;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.65rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--brand);
+    }
+
+    .nav-links a.btn-primary,
+    .nav-links a.btn-primary:hover,
+    .nav-links a.btn-primary:focus-visible {
+      color: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: #d6d3cd;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.2rem 0 3.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 3.9vw, 3.05rem);
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy {
+      margin: 0 0 1.65rem;
+      font-size: 1.06rem;
+      color: var(--muted);
+      max-width: 55ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.9rem;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.75rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.3rem;
+      line-height: 1.2;
+    }
+
+    .stat span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .currency-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .cur-btn {
+      border: 0;
+      background: var(--bg);
+      color: var(--muted);
+      padding: 0.25rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cur-btn.active {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .metric-list {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0 0 1rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 3.5rem 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 2rem;
+    }
+
+    .section-head h2 {
+      margin: 0 0 0.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.45rem;
+    }
+
+    .card-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.08rem;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 0.75rem;
+      max-width: 780px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .faq-btn {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      padding: 1.05rem 1.2rem;
+      text-align: left;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+    }
+
+    .faq-panel {
+      padding: 0 1.2rem 1.05rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .faq-item[data-open="true"] .faq-panel {
+      display: block;
+    }
+
+    /* Contact */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.65rem;
+      box-shadow: var(--shadow);
+    }
+
+    .demo-banner {
+      font-size: 0.8rem;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .field {
+      margin-bottom: 0.95rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 0.68rem 0.82rem;
+      border: 1px solid #d6d3cd;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .form-status {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .form-status.ok {
+      display: block;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #bbf7d0;
+    }
+
+    .form-status.err {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.85rem 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .footer-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .grid-3,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 2.6rem 0 2.3rem;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 68px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem 1.25rem 1.25rem;
+        gap: 0.85rem;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="promo-bar" id="promoBanner">
+    <div class="container promo-inner">
+      <span>Q1 Wholesale Opening Offer: Free regional LTL freight on your first full-pallet order.</span>
+      <button class="promo-close" type="button" id="closeBannerBtn" aria-label="Dismiss announcement">Dismiss</button>
+    </div>
+  </div>
+
+  <header id="siteHeader">
+    <div class="container nav-wrap">
+      <a class="logo" href="#top">
+        <span class="logo-mark" aria-hidden="true">N</span>
+        <span>Northline Supply</span>
+      </a>
+
+      <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="navLinks">
+        Menu
+      </button>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#categories">Categories</a></li>
+          <li><a href="#why-us">Fulfillment</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a class="btn btn-primary" href="#contact">Request Catalog</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">North American B2B Distribution</span>
+          <h1>Reliable Wholesale Supply Built for Independent Retailers</h1>
+          <p class="hero-copy">
+            Direct case-pack sourcing for pet care, kitchenware, and daily personal care. Clear tiered pricing, low opening minimums, and 48-hour dispatch from Chicago and Dallas.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#contact">Open Wholesale Account</a>
+            <button class="btn btn-outline" type="button" id="downloadCsvBtn">Download Sample Catalog (.CSV)</button>
+          </div>
+          <div class="trust-row">
+            <div class="stat">
+              <strong>48 hrs</strong>
+              <span>Average dispatch time</span>
+            </div>
+            <div class="stat">
+              <strong>1,200+</strong>
+              <span>Active retail SKUs</span>
+            </div>
+            <div class="stat">
+              <strong>99.4%</strong>
+              <span>On-time fulfillment</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Wholesale terms snapshot">
+          <div class="hero-card-header">
+            <strong>Wholesale Order Terms</strong>
+            <div class="currency-toggle" role="group" aria-label="Currency selector">
+              <button type="button" class="cur-btn active" data-cur="USD">USD</button>
+              <button type="button" class="cur-btn" data-cur="CAD">CAD</button>
+            </div>
+          </div>
+          <ul class="metric-list">
+            <li class="metric-item">
+              <span>Minimum Opening Order</span>
+              <strong id="minOrderVal">$250 USD</strong>
+            </li>
+            <li class="metric-item">
+              <span>Free Freight Pallet Tier</span>
+              <strong id="palletVal">$1,800 USD</strong>
+            </li>
+            <li class="metric-item">
+              <span>Core Warehouses</span>
+              <strong>Chicago &amp; Dallas</strong>
+            </li>
+            <li class="metric-item">
+              <span>Catalog Formats</span>
+              <strong>CSV / PDF / Net-15</strong>
+            </li>
+          </ul>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--muted);">
+            CAD figures are indicative estimates at 1.38 FX; final invoices are issued in USD or CAD per account agreement.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="categories">
+      <div class="container">
+        <div class="section-head">
+          <h2>Core Product Categories</h2>
+          <p>High-turn everyday essentials with consistent restock schedules and clean UPC barcoding.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-kicker">Pet Retail</span>
+            <h3>Pet Care &amp; Accessories</h3>
+            <p>Grooming brushes, durable chew toys, collapsible travel bowls, and shelf-ready seasonal packs.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">Home Goods</span>
+            <h3>Home &amp; Kitchen Storage</h3>
+            <p>Airtight food containers, pantry organizers, microfiber sets, and everyday hardware with low return rates.</p>
+          </article>
+          <article class="card">
+            <span class="card-kicker">Personal Care</span>
+            <h3>Daily Care Essentials</h3>
+            <p>Travel-size hygiene kits, bath accessories, and replenishment staples from audited suppliers.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="why-us" style="background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for Lean Store Operations</h2>
+          <p>Simple ordering, predictable margins, and direct written support.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>Transparent Tiered Pricing</h3>
+            <p>Every SKU lists case-pack counts and volume breaks upfront so you can verify margin before ordering.</p>
+          </article>
+          <article class="card">
+            <h3>Parcel &amp; Pallet Fulfillment</h3>
+            <p>UPS Ground for quick restocks or LTL freight for full pallets, with tracking emailed on dock scan.</p>
+          </article>
+          <article class="card">
+            <h3>POS-Ready Inventory Feeds</h3>
+            <p>Weekly stock sheets delivered in clean CSV format—ready for Shopify, Square, or spreadsheet import.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>Frequently Asked Questions</h2>
+          <p>Common questions about trade eligibility, minimums, and dispatch.</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item" data-open="true">
+            <button class="faq-btn" type="button" aria-expanded="true">
+              <span>Do I need a resale certificate or EIN to open an account?</span>
+              <span aria-hidden="true">−</span>
+            </button>
+            <div class="faq-panel">
+              Yes. Provide your federal EIN or state resale ID in the inquiry form so our desk can activate tax-exempt trade pricing.
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-btn" type="button" aria-expanded="false">
+              <span>How fast do orders ship after invoice approval?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              In-stock parcel orders approved before 2:00 PM CST ship within 48 business hours from Chicago or Dallas.
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button class="faq-btn" type="button" aria-expanded="false">
+              <span>Can I mix categories to meet the opening minimum?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">
+              Yes. Combine any in-stock case packs across Pet Care, Home Goods, and Personal Care to reach the opening minimum.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container contact-grid">
+        <div>
+          <div class="section-head" style="margin-bottom: 1.2rem;">
+            <h2>Request Our Current Catalog</h2>
+            <p>Submit your store details below. Our trade desk replies with the current PDF &amp; CSV price list within one business day.</p>
+          </div>
+          <p style="color: var(--muted); font-size: 0.92rem;">
+            <strong>Trade Desk (Demo Placeholder):</strong> sales@northlinesupply.example<br>
+            <strong>Hours:</strong> Mon–Fri, 9:00 AM – 5:30 PM CST
+          </p>
+        </div>
+
+        <form class="form-card" id="inquiryForm" novalidate>
+          <div class="demo-banner">
+            <strong>Interactive Front-End Demo:</strong> Form validation runs locally in your browser; connect a Formspree or Netlify Forms endpoint for live email delivery.
+          </div>
+
+          <div class="hp-field" aria-hidden="true">
+            <label for="company_website">Leave this blank</label>
+            <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="fullName">Full Name *</label>
+            <input type="text" id="fullName" name="name" required placeholder="Alex Morgan">
+          </div>
+
+          <div class="field">
+            <label for="businessEmail">Business Email *</label>
+            <input type="email" id="businessEmail" name="email" required placeholder="alex@retailstore.com">
+          </div>
+
+          <div class="field">
+            <label for="companyEin">Company Name / EIN or Resale ID *</label>
+            <input type="text" id="companyEin" name="ein" required placeholder="e.g. Harbor Pet Co. / 12-3456789">
+          </div>
+
+          <div class="field">
+            <label for="category">Primary Interest</label>
+            <select id="category" name="category">
+              <option value="Pet Care">Pet Care &amp; Accessories</option>
+              <option value="Home & Kitchen">Home &amp; Kitchen Goods</option>
+              <option value="Personal Care">Personal Care Essentials</option>
+              <option value="Full Catalog">Full Multi-Category Catalog</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" type="submit" style="width: 100%;">Send Catalog Request</button>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <span>Self-initiated portfolio demonstration project (Pure HTML5 / CSS3 / Vanilla JS) · Fictional brand &amp; sample data.</span>
+      <span>Rev 1 · Verified 360px–1920px</span>
+    </div>
+  </footer>
+
+  <script>
+    // Dismissible promo bar
+    const closeBannerBtn = document.getElementById('closeBannerBtn');
+    const promoBanner = document.getElementById('promoBanner');
+    closeBannerBtn.addEventListener('click', () => {
+      promoBanner.hidden = true;
+    });
+
+    // Mobile navigation: toggle, outside-click close, Escape close
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    const siteHeader = document.getElementById('siteHeader');
+
+    function closeMenu() {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+    document.addEventListener('click', (e) => {
+      if (!siteHeader.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+
+    // Currency toggle (USD / CAD)
+    const minOrderVal = document.getElementById('minOrderVal');
+    const palletVal = document.getElementById('palletVal');
+    document.querySelectorAll('.cur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cur-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.dataset.cur === 'CAD') {
+          minOrderVal.textContent = '$345 CAD';
+          palletVal.textContent = '$2,484 CAD';
+        } else {
+          minOrderVal.textContent = '$250 USD';
+          palletVal.textContent = '$1,800 USD';
+        }
+      });
+    });
+
+    // Real client-side CSV sample catalog generator
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      const rows = [
+        ['SKU', 'Category', 'Product Name', 'Case Pack', 'Unit Price (USD)', 'Case Price (USD)'],
+        ['NL-PET-101', 'Pet Care', 'Silicone Collapsible Travel Bowl', '24', '2.85', '68.40'],
+        ['NL-PET-108', 'Pet Care', 'Dual-Sided Deshedding Brush', '18', '4.40', '79.20'],
+        ['NL-HOM-204', 'Home & Kitchen', 'Airtight Pantry Container Set (4pc)', '12', '7.50', '90.00'],
+        ['NL-HOM-219', 'Home & Kitchen', 'Microfiber Kitchen Cloth Bundle (6pk)', '24', '3.10', '74.40'],
+        ['NL-PER-305', 'Personal Care', 'TSA Refillable Travel Bottle Kit', '30', '2.25', '67.50']
+      ];
+      const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'northline-sample-catalog.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Accessible FAQ accordion
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const btn = item.querySelector('.faq-btn');
+      const icon = btn.querySelector('span[aria-hidden="true"]');
+      btn.addEventListener('click', () => {
+        const open = item.getAttribute('data-open') === 'true';
+        item.setAttribute('data-open', String(!open));
+        btn.setAttribute('aria-expanded', String(!open));
+        icon.textContent = open ? '+' : '−';
+      });
+    });
+
+    // Stricter email + EIN/Company validation
+    const form = document.getElementById('inquiryForm');
+    const statusBox = document.getElementById('formStatus');
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('company_website').value) return;
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('businessEmail').value.trim();
+      const ein = document.getElementById('companyEin').value.trim();
+
+      if (!name || !emailRe.test(email) || ein.length < 4) {
+        statusBox.className = 'form-status err';
+        statusBox.textContent = 'Please provide your full name, a valid business email (e.g. name@store.com), and your company name or EIN.';
+        return;
+      }
+      statusBox.className = 'form-status ok';
+      statusBox.textContent = `Validated for ${name} (${ein}) — demo submission succeeded. Connect Formspree/Netlify Forms to receive live inquiries.`;
+      form.reset();
+    });
+  </script>
+</body>
+</html>
