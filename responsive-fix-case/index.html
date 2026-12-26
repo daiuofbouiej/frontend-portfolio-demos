@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Ctext x='16' y='21' font-size='14' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3EQA%3C/text%3E%3C/svg%3E">
   <title>Mobile Horizontal Overflow Fix — Interactive QA Case Study</title>
   <style>
     :root {
@@ -34,6 +35,22 @@
       width: min(1120px, 100% - 1.5rem);
       margin-inline: auto;
       padding: 1.75rem 0 3rem;
+    }
+
+    .back-demo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--brand);
+      text-decoration: none;
+      margin-bottom: 0.75rem;
+      margin-right: 0.75rem;
+    }
+
+    .back-demo:hover {
+      text-decoration: underline;
     }
 
     .tag {
@@ -342,7 +359,10 @@
 </head>
 <body>
   <div class="container">
-    <span class="tag">Responsive Bug Fix &amp; QA Delivery Case Study</span>
+    <div>
+      <a class="back-demo" href="../">&larr; All Portfolio Demos</a>
+      <span class="tag">Responsive Bug Fix &amp; QA Delivery Case Study</span>
+    </div>
     <h1>Fixing Mobile Horizontal Overflow (360px / 390px / 1366px)</h1>
     <p class="lead">
       Root-cause CSS remediation without destructive <code>overflow-x: hidden</code> clipping. Use the simulator below to inspect live DOM-measured overflow across mobile widths.

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e40af'/%3E%3Ctext x='16' y='21' font-size='14' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E3D%3C/text%3E%3C/svg%3E">
   <title>ProtoCraft 3D — Instant Quote &amp; STL Volume Estimator</title>
   <style>
     :root {
@@ -391,6 +392,80 @@
       text-align: center;
     }
 
+    .demo-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.28rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+    }
+
+    .demo-nav:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .viewer-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f172a;
+      overflow: hidden;
+      margin-bottom: 1.05rem;
+    }
+
+    .viewer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.7rem;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 0.75rem;
+    }
+
+    .viewer-head button {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      border-radius: 5px;
+      padding: 0.16rem 0.48rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .viewer-head button:hover {
+      background: #334155;
+    }
+
+    #previewCanvas {
+      display: block;
+      width: 100%;
+      height: 190px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #previewCanvas:active {
+      cursor: grabbing;
+    }
+
+    .viewer-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.38rem 0.7rem;
+      font-size: 0.73rem;
+      color: #94a3b8;
+      background: #0b1220;
+    }
+
     .disclaimer {
       margin-top: 1rem;
       padding-top: 0.8rem;
@@ -427,6 +502,7 @@
         <span>ProtoCraft 3D Estimator</span>
       </div>
       <div class="top-controls">
+        <a class="demo-nav" href="../">&larr; All Demos</a>
         <label for="currencySelect" style="margin:0; font-size:0.82rem;">Currency:</label>
         <select id="currencySelect" aria-label="Display currency">
           <option value="USD">USD ($)</option>
@@ -530,6 +606,18 @@
       </section>
 
       <aside class="card summary-card" aria-label="Live quote breakdown">
+        <div class="viewer-box">
+          <div class="viewer-head">
+            <span id="viewerModeLabel">3D Wireframe Preview (Drag to rotate)</span>
+            <button type="button" id="resetViewBtn">Reset View</button>
+          </div>
+          <canvas id="previewCanvas" aria-label="Interactive 3D wireframe preview of part dimensions or loaded STL mesh"></canvas>
+          <div class="viewer-foot">
+            <span id="viewerDimsLabel">85 × 60 × 40 mm</span>
+            <span id="viewerMeshLabel">Bounding Box</span>
+          </div>
+        </div>
+
         <h2>Live Estimate</h2>
         <div class="total-box">
           <div class="total-label" id="totalLabel">Estimated Total (USD)</div>
@@ -575,7 +663,9 @@
       ratePerCm3: 0.06,
       density: 1.24,
       currency: 'USD',
-      parsedStlVolumeCm3: null
+      parsedStlVolumeCm3: null,
+      parsedTriangles: null,
+      parsedBounds: null
     };
 
     const el = {
@@ -656,12 +746,14 @@
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
       let signedVolMm3 = 0;
       let triCount = 0;
+      const rawTris = [];
 
       const addTri = (x1, y1, z1, x2, y2, z2, x3, y3, z3) => {
         triCount++;
         minX = Math.min(minX, x1, x2, x3); maxX = Math.max(maxX, x1, x2, x3);
         minY = Math.min(minY, y1, y2, y3); maxY = Math.max(maxY, y1, y2, y3);
         minZ = Math.min(minZ, z1, z2, z3); maxZ = Math.max(maxZ, z1, z2, z3);
+        rawTris.push([x1, y1, z1, x2, y2, z2, x3, y3, z3]);
         signedVolMm3 += (
           x1 * (y2 * z3 - y3 * z2) -
           y1 * (x2 * z3 - x3 * z2) +
@@ -693,12 +785,21 @@
       }
 
       if (triCount === 0) throw new Error('No valid triangles found in STL file.');
+      // Downsample triangles for smooth 60fps 2D canvas wireframe rendering
+      const maxDraw = 900;
+      const step = Math.max(1, Math.floor(rawTris.length / maxDraw));
+      const sampledTris = [];
+      for (let i = 0; i < rawTris.length && sampledTris.length < maxDraw; i += step) {
+        sampledTris.push(rawTris[i]);
+      }
       return {
         triangles: triCount,
         dx: Math.max(10, Math.min(400, +(maxX - minX).toFixed(1))),
         dy: Math.max(10, Math.min(400, +(maxY - minY).toFixed(1))),
         dz: Math.max(5, Math.min(400, +(maxZ - minZ).toFixed(1))),
-        volumeCm3: Math.max(0.5, Math.abs(signedVolMm3) / 1000)
+        volumeCm3: Math.max(0.5, Math.abs(signedVolMm3) / 1000),
+        sampledTris,
+        bounds: { minX, maxX, minY, maxY, minZ, maxZ }
       };
     }
 
@@ -707,6 +808,8 @@
       el.dimY.value = info.dy;
       el.dimZ.value = info.dz;
       state.parsedStlVolumeCm3 = info.volumeCm3;
+      state.parsedTriangles = info.sampledTris;
+      state.parsedBounds = info.bounds;
       el.stlStatus.textContent = `Parsed "${filename}": ${info.triangles} triangles · ${info.dx}×${info.dy}×${info.dz} mm · Solid mesh ${info.volumeCm3.toFixed(2)} cm³`;
       recalculate();
     }
@@ -834,6 +937,8 @@ endsolid sample_block`;
     ['dimX', 'dimY', 'dimZ'].forEach(id => {
       el[id].addEventListener('input', () => {
         state.parsedStlVolumeCm3 = null;
+        state.parsedTriangles = null;
+        state.parsedBounds = null;
         el.stlStatus.textContent = '';
       });
     });
@@ -896,6 +1001,8 @@ endsolid sample_block`;
       el.sumRush.textContent = fmtMoney(rushAmt);
       el.sumLead.textContent = rush ? '24 hours (Rush)' : '3–4 business days';
 
+      updateViewerData(x, y, z);
+
       lastQuoteSummary = [
         'ProtoCraft 3D — Instant Estimate Summary',
         `Date: ${new Date().toISOString().slice(0, 10)}`,
@@ -936,7 +1043,193 @@ endsolid sample_block`;
       el.copyMsg.textContent = 'Quote summary downloaded as .TXT.';
     });
 
+    // Zero-dependency Interactive 3D Wireframe Canvas Preview
+    const previewCanvas = document.getElementById('previewCanvas');
+    const previewCtx = previewCanvas.getContext('2d');
+    const viewerDimsLabel = document.getElementById('viewerDimsLabel');
+    const viewerMeshLabel = document.getElementById('viewerMeshLabel');
+    const viewerState = {
+      yaw: 0.62,
+      pitch: 0.42,
+      dragging: false,
+      autoSpin: true,
+      lastX: 0,
+      lastY: 0,
+      boxX: 85,
+      boxY: 60,
+      boxZ: 40
+    };
+
+    function updateViewerData(x, y, z) {
+      viewerState.boxX = x;
+      viewerState.boxY = y;
+      viewerState.boxZ = z;
+      viewerDimsLabel.textContent = `${x} × ${y} × ${z} mm`;
+      viewerMeshLabel.textContent = state.parsedTriangles
+        ? `STL Mesh (${state.parsedTriangles.length} tris shown)`
+        : 'Bounding Box';
+      draw3DPreview();
+    }
+
+    function projectPoint(px, py, pz, cx, cy, scale) {
+      const cosY = Math.cos(viewerState.yaw), sinY = Math.sin(viewerState.yaw);
+      const cosP = Math.cos(viewerState.pitch), sinP = Math.sin(viewerState.pitch);
+      const rx = px * cosY - py * sinY;
+      const ry = px * sinY + py * cosY;
+      const rz = pz;
+      const fy = ry * cosP - rz * sinP;
+      const fz = ry * sinP + rz * cosP;
+      const persp = 3.6 / (3.6 + fy * 0.45);
+      return [cx + rx * scale * persp, cy - fz * scale * persp];
+    }
+
+    function draw3DPreview() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = previewCanvas.getBoundingClientRect();
+      const w = Math.max(200, Math.floor(rect.width));
+      const h = Math.max(150, Math.floor(rect.height));
+      if (previewCanvas.width !== w * dpr || previewCanvas.height !== h * dpr) {
+        previewCanvas.width = w * dpr;
+        previewCanvas.height = h * dpr;
+      }
+      previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      previewCtx.clearRect(0, 0, w, h);
+
+      // Subtle blueprint grid
+      previewCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      previewCtx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 24) {
+        previewCtx.beginPath(); previewCtx.moveTo(gx, 0); previewCtx.lineTo(gx, h); previewCtx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 24) {
+        previewCtx.beginPath(); previewCtx.moveTo(0, gy); previewCtx.lineTo(w, gy); previewCtx.stroke();
+      }
+
+      const cx = w / 2;
+      const cy = h / 2 + 4;
+      const scale = Math.min(w, h) * 0.56;
+
+      if (state.parsedTriangles && state.parsedBounds) {
+        const b = state.parsedBounds;
+        const mx = (b.minX + b.maxX) / 2;
+        const my = (b.minY + b.maxY) / 2;
+        const mz = (b.minZ + b.maxZ) / 2;
+        const maxSpan = Math.max(b.maxX - b.minX, b.maxY - b.minY, b.maxZ - b.minZ, 1);
+        const norm = 1.15 / maxSpan;
+
+        previewCtx.strokeStyle = '#60a5fa';
+        previewCtx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+        previewCtx.lineWidth = 1.1;
+        previewCtx.beginPath();
+        for (const t of state.parsedTriangles) {
+          const p1 = projectPoint((t[0] - mx) * norm, (t[1] - my) * norm, (t[2] - mz) * norm, cx, cy, scale);
+          const p2 = projectPoint((t[3] - mx) * norm, (t[4] - my) * norm, (t[5] - mz) * norm, cx, cy, scale);
+          const p3 = projectPoint((t[6] - mx) * norm, (t[7] - my) * norm, (t[8] - mz) * norm, cx, cy, scale);
+          previewCtx.moveTo(p1[0], p1[1]);
+          previewCtx.lineTo(p2[0], p2[1]);
+          previewCtx.lineTo(p3[0], p3[1]);
+          previewCtx.closePath();
+        }
+        previewCtx.fill();
+        previewCtx.stroke();
+      } else {
+        const maxDim = Math.max(viewerState.boxX, viewerState.boxY, viewerState.boxZ, 1);
+        const hx = (viewerState.boxX / maxDim) * 0.62;
+        const hy = (viewerState.boxY / maxDim) * 0.62;
+        const hz = (viewerState.boxZ / maxDim) * 0.62;
+        const verts = [
+          [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+          [-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]
+        ].map(v => projectPoint(v[0], v[1], v[2], cx, cy, scale));
+
+        const faces = [
+          [0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4],
+          [2, 3, 7, 6], [1, 2, 6, 5], [0, 3, 7, 4]
+        ];
+        previewCtx.fillStyle = 'rgba(59, 130, 246, 0.12)';
+        for (const f of faces) {
+          previewCtx.beginPath();
+          previewCtx.moveTo(verts[f[0]][0], verts[f[0]][1]);
+          previewCtx.lineTo(verts[f[1]][0], verts[f[1]][1]);
+          previewCtx.lineTo(verts[f[2]][0], verts[f[2]][1]);
+          previewCtx.lineTo(verts[f[3]][0], verts[f[3]][1]);
+          previewCtx.closePath();
+          previewCtx.fill();
+        }
+
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        previewCtx.strokeStyle = '#60a5fa';
+        previewCtx.lineWidth = 1.6;
+        previewCtx.beginPath();
+        for (const [a, b] of edges) {
+          previewCtx.moveTo(verts[a][0], verts[a][1]);
+          previewCtx.lineTo(verts[b][0], verts[b][1]);
+        }
+        previewCtx.stroke();
+
+        // Highlight X/Y/Z reference axes along front-bottom-left corner
+        const drawAxis = (i1, i2, color, label) => {
+          previewCtx.strokeStyle = color;
+          previewCtx.lineWidth = 2.2;
+          previewCtx.beginPath();
+          previewCtx.moveTo(verts[i1][0], verts[i1][1]);
+          previewCtx.lineTo(verts[i2][0], verts[i2][1]);
+          previewCtx.stroke();
+          previewCtx.fillStyle = color;
+          previewCtx.font = '600 10px system-ui, sans-serif';
+          previewCtx.fillText(label, (verts[i1][0] + verts[i2][0]) / 2 + 4, (verts[i1][1] + verts[i2][1]) / 2 - 4);
+        };
+        drawAxis(0, 1, '#34d399', 'X');
+        drawAxis(0, 3, '#fbbf24', 'Y');
+        drawAxis(0, 4, '#f87171', 'Z');
+      }
+    }
+
+    previewCanvas.addEventListener('pointerdown', (e) => {
+      viewerState.dragging = true;
+      viewerState.autoSpin = false;
+      viewerState.lastX = e.clientX;
+      viewerState.lastY = e.clientY;
+      previewCanvas.setPointerCapture(e.pointerId);
+    });
+
+    previewCanvas.addEventListener('pointermove', (e) => {
+      if (!viewerState.dragging) return;
+      const dx = e.clientX - viewerState.lastX;
+      const dy = e.clientY - viewerState.lastY;
+      viewerState.lastX = e.clientX;
+      viewerState.lastY = e.clientY;
+      viewerState.yaw += dx * 0.012;
+      viewerState.pitch = Math.max(-1.25, Math.min(1.25, viewerState.pitch + dy * 0.012));
+      draw3DPreview();
+    });
+
+    previewCanvas.addEventListener('pointerup', () => { viewerState.dragging = false; });
+    previewCanvas.addEventListener('pointercancel', () => { viewerState.dragging = false; });
+
+    document.getElementById('resetViewBtn').addEventListener('click', () => {
+      viewerState.yaw = 0.62;
+      viewerState.pitch = 0.42;
+      viewerState.autoSpin = true;
+      draw3DPreview();
+    });
+
+    window.addEventListener('resize', draw3DPreview);
+
+    function animateSpin() {
+      if (viewerState.autoSpin && !viewerState.dragging) {
+        viewerState.yaw += 0.005;
+        draw3DPreview();
+      }
+      requestAnimationFrame(animateSpin);
+    }
+
     recalculate();
+    requestAnimationFrame(animateSpin);
   </script>
 </body>
 </html>
